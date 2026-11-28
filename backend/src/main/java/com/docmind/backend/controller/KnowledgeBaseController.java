@@ -1,11 +1,13 @@
 package com.docmind.backend.controller;
 
+import com.docmind.backend.common.ApiResponse;
 import com.docmind.backend.dto.KnowledgeBaseDTO;
 import com.docmind.backend.entity.KnowledgeBase;
 import com.docmind.backend.service.KnowledgeBaseService;
 
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -20,43 +22,42 @@ public class KnowledgeBaseController {
 
     //创建知识库
     @PostMapping
-    public String create(@Valid @RequestBody KnowledgeBaseDTO dto){
-        KnowledgeBase knowledgeBase=new KnowledgeBase();
-        knowledgeBase.setName(dto.getName());
-        knowledgeBase.setDescription(dto.getDescription());
-
-        knowledgeBaseService.create(knowledgeBase);
-        return  "知识库创建成功，ID："+knowledgeBase.getId();
+    public ApiResponse<Long> create(@AuthenticationPrincipal Long userId, @Valid @RequestBody KnowledgeBaseDTO dto){
+        KnowledgeBase knowledgeBase=knowledgeBaseService.create(dto,userId);
+        return ApiResponse.success("知识库创建成功",knowledgeBase.getId());
     }
 
     //查询所有知识库
     @GetMapping
-    public List<KnowledgeBase> list() {
-        return knowledgeBaseService.list();
+    public ApiResponse<List<KnowledgeBase>> list(@AuthenticationPrincipal Long userId) {
+        List<KnowledgeBase> knowledgeBases= knowledgeBaseService.list(userId);
+        return ApiResponse.success("查询成功",knowledgeBases);
     }
 
     //根据 ID 查询
     @GetMapping("/{id}")
-    public  KnowledgeBase getById(@PathVariable Long id){
-        return knowledgeBaseService.getById(id);
+    public  ApiResponse<KnowledgeBase> getById(@PathVariable Long id, @AuthenticationPrincipal Long userId){
+        KnowledgeBase knowledgeBase= knowledgeBaseService.getById(id,userId);
+        return ApiResponse.success("查询成功",knowledgeBase);
     }
 
     //修改知识库
     @PutMapping("/{id}")
-    public String update(
+    public ApiResponse<Void> update(
             @PathVariable Long id,
-            @RequestBody KnowledgeBase knowledgeBase
+            @AuthenticationPrincipal Long userId,
+            @Valid @RequestBody KnowledgeBaseDTO dto
+
     ){
-        knowledgeBase.setId(id);
-        boolean success=knowledgeBaseService.update(knowledgeBase);
-        return  success ? "修改成功":"修改失败";
+       knowledgeBaseService.update(id,dto,userId);
+        return ApiResponse.success("修改成功",null);
     }
 
     //删除知识库
     @DeleteMapping("/{id}")
-    public String delete(@PathVariable Long id){
-        boolean success=knowledgeBaseService.delete(id);
-        return  success ? "删除成功":"删除失败";
+    public ApiResponse<Void> delete(@PathVariable Long id,@AuthenticationPrincipal Long userId){
+        knowledgeBaseService.delete(id,userId);
+        return   ApiResponse.success("删除成功",null);
     }
 
 }

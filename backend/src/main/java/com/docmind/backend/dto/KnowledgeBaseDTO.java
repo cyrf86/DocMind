@@ -14,4 +14,6 @@ public class KnowledgeBaseDTO {
     private String description;
 
 
+
+
 }

@@ -10,10 +10,10 @@ CREATE TABLE knowledge_base (
 
     description VARCHAR(500),
 
-    owner_id BIGINT,
+    owner_id BIGINT NOT NULL,
 
-    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    created_time DATETIME DEFAULT CURRENT_TIMESTAMP,
 
-    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    updated_time DATETIME DEFAULT CURRENT_TIMESTAMP
         ON UPDATE CURRENT_TIMESTAMP
 );
