@@ -1,6 +1,6 @@
 # DocMind 学习进度
 
-> 最后更新：2026-11-27  
+> 最后更新：2026-12-09
 > 学习目标：通过 DocMind 掌握 Java 后端开发，形成可独立维护、可在校招面试中讲清楚的项目。
 
 ## 学习约定
@@ -39,8 +39,8 @@
 - [x] Day 3：BCrypt 密码加密与校验。
 - [x] Day 4：登录与 JWT。
 - [x] Day 5：Spring Security（功能完成，理解程度需继续巩固）。
-- [ ] Day 6：用户与知识库关联、数据隔离。
-- [ ] Day 7：综合测试、整理 GitHub 和 README。
+- [x] Day 6：用户与知识库关联、数据隔离。
+- [ ] Day 7：综合测试、整理 GitHub 和 README（进行中）。
 
 ## 当前项目状态
 
@@ -52,7 +52,10 @@
 - 全局异常处理和统一 `ApiResponse` 返回结构。
 - BCrypt 密码哈希与登录密码校验。
 - JWT 登录：登录成功后签发包含用户 ID 的 Token。
-- 最近的已提交学习节点：`da2a570 feat:implement user login api`。
+- Spring Security 验证 JWT，并将用户 ID 保存到认证上下文。
+- 知识库创建、查询、修改和删除均按当前登录用户隔离。
+- 知识库接口已统一使用 `ApiResponse` JSON 返回结构。
+- 最近的已提交学习节点：`b9d0f60 feat: add JWT authentication and knowledge base data isolation`。
 
 ### 仓库静态确认
 
@@ -61,7 +64,8 @@
 - MyBatis-Plus 版本：3.5.18。
 - JJWT 版本：0.12.6。
 - 主包名：`com.docmind.backend`。
-- 现有测试仅包含 Spring 上下文加载测试，尚未覆盖认证和授权场景。
+- 已包含 Spring 上下文加载测试和知识库 Controller 自动化测试。
+- 自动化测试已覆盖无 Token、无效 Token、有效 Token、JWT 用户 ID 传递和参数校验场景。
 - `JwtUtil` 已提供 Token 生成、验证和用户 ID 解析能力。
 
 ## 已完成学习任务：第二周 Day 5
@@ -112,6 +116,10 @@
 
 学习状态说明：功能已经运行成功，可以继续推进项目；理解程度标记为“需巩固”，将在 Day 7 复盘和后续数据隔离开发中再次练习。
 
+> ⚠️ **当前难点：Controller 自动化测试中的 Spring 测试配置暂时看不懂。**
+
+现阶段只要求掌握测试目的，不要求理解或记忆 `FilterRegistrationBean`、`@TestConfiguration`、Mapper Mock 等配置细节。当前应能说明：`MockMvc` 模拟 HTTP 请求，`@WebMvcTest` 测试 Web 层，`@MockitoBean` 使用假的依赖隔离数据库。
+
 ## 测试记录
 
 以下结果由学习者在 2026-11-27 手动验证，导师未重复执行：
@@ -124,11 +132,58 @@
 
 ## 遗留问题
 
-- 认证和授权相关自动化测试尚未补充。
 - Spring Security 过滤链、认证上下文和 JWT 过滤器的原理掌握程度需要继续巩固。
-- `KnowledgeBase` 实体目前没有映射数据库中的 `owner_id`，知识库 CRUD 也尚未按当前用户过滤。
-- Git 工作区存在未跟踪的 `.DS_Store` 和 `DocMind/.idea/workspace.xml`，暂未处理。
+- Controller 自动化测试的 Spring 配置细节暂未掌握，后续学习测试专题时再深入。
+- README 目前只有项目名称和一句英文简介，尚未说明功能、技术栈、启动方法和接口。
+
+## 已完成学习任务：第二周 Day 6
+
+### 完成情况
+
+- [x] `KnowledgeBase` 已增加 `ownerId` 与 `owner_id` 映射。
+- [x] JWT 中的用户 ID 可通过 `@AuthenticationPrincipal` 传入 Controller。
+- [x] 创建知识库时由服务端设置 `ownerId`，不接受客户端指定所属用户。
+- [x] 知识库列表和详情查询同时使用当前用户 ID 作为条件。
+- [x] 修改和删除同时检查知识库 ID 与当前用户 ID。
+- [x] 访问不存在或不属于当前用户的知识库时返回 HTTP 404。
+- [x] 知识库接口已统一为 `ApiResponse` JSON 返回格式。
+
+### 测试记录
+
+以下结果由学习者在 2026-11-28 手动验证，导师未重复执行：
+
+- 知识库创建接口成功，`owner_id` 来自当前 JWT 用户身份。
+- 知识库 CRUD 接口返回统一 JSON。
+- 两个用户之间的知识库数据隔离测试通过。
+- 无 Token、错误 Token 和有效 Token 的安全行为符合预期。
+- 修改完成后已提交并推送 Git，提交为 `b9d0f60`。
+
+## 第二周 Day 7：综合测试与项目整理
+
+### 已完成
+
+- [x] 新增 `KnowledgeBaseControllerTest`。
+- [x] 验证未携带 Token 访问知识库接口返回 HTTP 401。
+- [x] 验证无效 Token 返回 HTTP 401，且不会调用业务层。
+- [x] 验证有效 Token 返回 HTTP 200，并将 JWT 中的用户 ID 传给业务层。
+- [x] 验证知识库名称为空时返回统一 JSON 和 HTTP 400。
+- [x] 修复测试环境缺少 JWT 配置、Mapper Bean 和过滤器重复执行的问题。
+- [x] 清理 `pom.xml` 中重复的 Validation 依赖。
+
+### 自动化测试结果
+
+以下结果由导师于 2026-12-09 在 Java 21 环境实际执行验证：
+
+- `BackendApplicationTests.contextLoads()`：通过。
+- `KnowledgeBaseControllerTest`：4 个测试全部通过。
+- Maven 全量测试：共 5 个测试，0 失败，0 错误，构建成功。
+
+### 掌握情况
+
+- 能理解自动化测试用于重复验证接口行为，但测试配置代码目前属于难点。
+- 当前不要求深入掌握复杂测试配置，后续测试专题再复习。
+- Day 7 尚未全部完成，README 和本周总结仍待整理。
 
 ## 下一步
 
-进入第二周 Day 6：用户与知识库关联、数据隔离。先完成一个小任务：理解当前用户 ID 如何从 `SecurityContext` 传到业务层，并核对 `knowledge_base.owner_id` 在数据库、实体和创建流程中的映射缺口。在设计确认前不修改数据库结构。
+继续第二周 Day 7：根据实际功能完善 README，检查 GitHub 仓库内容并完成本周复盘。
